@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 闲时时钟</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="head">
+    <img class="brand-mark" id="brand-mark" src="icons/off48.png" width="26" height="26" alt="">
+    <div class="brand-text">
+      <h1 class="title">AI 闲时时钟</h1>
+      <span class="subtitle" id="sub">供应商 · 火山方舟</span>
+    </div>
+    <button
+      type="button"
+      class="auto-switch"
+      id="auto-switch"
+      role="switch"
+      aria-checked="true"
+      title="自动刷新：关闭后不再主动读取，只在你打开用量页 / 订阅页时读取"
+    >
+      <span class="auto-switch-label" id="auto-switch-label">自动</span>
+      <span class="auto-switch-track" aria-hidden="true"><span class="auto-switch-thumb"></span></span>
+    </button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="主菜单">
+    <button type="button" class="tab is-on" data-tab="provider" role="tab" aria-selected="true">供应商</button>
+    <button type="button" class="tab" data-tab="price" role="tab" aria-selected="false" title="DeepSeek V4.1 Flash 峰谷价格">DeepSeek 峰谷价格</button>
+    <button type="button" class="tab" data-tab="cost" role="tab" aria-selected="false" title="估算实现本工具消耗的 token 费">实现成本</button>
+  </nav>
+
+  <main>
+    <section class="view" id="view-provider">
+      <div class="provider-bar">
+        <div class="provider-switch" id="provider-switch" role="group" aria-label="供应商">
+          <button type="button" class="provider-btn is-on" data-provider="ark">火山方舟</button>
+          <button type="button" class="provider-btn" data-provider="deepseek">DeepSeek API key</button>
+        </div>
+        <button
+          type="button"
+          class="menu-btn"
+          id="usage-menu-btn"
+          aria-label="选择要显示的套餐"
+          aria-expanded="false"
+          title="选择要显示的套餐"
+        >
+          <span></span><span></span><span></span>
+        </button>
+        <div class="menu" id="usage-menu" hidden>
+          <div class="menu-group">
+            <div class="menu-title">火山方舟</div>
+            <label class="menu-item menu-child">
+              <input type="checkbox" data-plan-key="arkCoding" checked>
+              <span>Coding Plan</span>
+            </label>
+            <label class="menu-item menu-child">
+              <input type="checkbox" data-plan-key="arkAgent" checked>
+              <span>Agent Plan</span>
+            </label>
+          </div>
+          <div class="menu-group">
+            <label class="menu-item">
+              <input type="checkbox" data-plan-key="deepseek" checked>
+              <span>DeepSeek API key</span>
+            </label>
+          </div>
+          <div class="menu-group">
+            <div class="menu-title">自动刷新 · 两个供应商</div>
+            <label class="menu-item menu-child">
+              <input type="radio" name="ds-auto" data-auto-minutes="0">
+              <span>关闭（只手动）</span>
+            </label>
+            <label class="menu-item menu-child">
+              <input type="radio" name="ds-auto" data-auto-minutes="15">
+              <span>每 15 分钟</span>
+            </label>
+            <label class="menu-item menu-child">
+              <input type="radio" name="ds-auto" data-auto-minutes="30">
+              <span>每 30 分钟</span>
+            </label>
+            <label class="menu-item menu-child">
+              <input type="radio" name="ds-auto" data-auto-minutes="60">
+              <span>每 60 分钟</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="provider-ark">
+        <div class="plan-switch" id="plan-switch" role="group" aria-label="方舟套餐">
+          <button type="button" class="plan-btn is-on" data-plan="coding">Coding Plan</button>
+          <button type="button" class="plan-btn" data-plan="agent">Agent Plan</button>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 id="ark-usage-title">套餐用量</h2>
+            <span class="meta">
+              <span id="ark-updated">未读取</span>
+              <span class="sep">·</span>
+              <span class="auto" id="ark-auto">自动 30 分钟</span>
+            </span>
+          </div>
+          <div class="usage" id="ark-usage"></div>
+          <p class="hint" id="ark-hint"></p>
+        </div>
+      </div>
+
+      <div id="provider-deepseek" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2><a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener">近 7 天消费</a></h2>
+            <span class="meta">
+              <span id="ds-total">—</span>
+              <span class="sep">·</span>
+              <span id="ds-updated">未读取</span>
+              <span class="sep">·</span>
+              <span class="auto" id="ds-auto">自动 30 分钟</span>
+            </span>
+          </div>
+          <div class="ds-summary">
+            <div class="ds-metric">
+              <span class="ds-metric-label">充值余额</span>
+              <span class="ds-metric-value" id="ds-balance">—</span>
+            </div>
+            <div class="ds-metric">
+              <span class="ds-metric-label">累计消费</span>
+              <span class="ds-metric-value" id="ds-spent">—</span>
+            </div>
+            <div class="ds-metric avg">
+              <span class="ds-metric-label">7 天日均</span>
+              <span class="ds-metric-value" id="ds-avg">—</span>
+            </div>
+            <div class="ds-metric avg">
+              <span class="ds-metric-label">余额可用</span>
+              <span class="ds-metric-value" id="ds-days">—</span>
+            </div>
+          </div>
+          <p class="ds-note" id="ds-balance-sub"></p>
+          <div class="chart" id="ds-chart"></div>
+          <div class="chart-legend" id="ds-chart-legend"><i></i>横线为近 7 天日均</div>
+          <p class="hint" id="ds-hint"></p>
+        </div>
+      </div>
+
+      <div class="card provider-empty" id="provider-empty" hidden>
+        <p class="hint">没有显示中的套餐。点右上角的菜单勾选要查看的套餐。</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-price" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>峰谷时段 · 未来 7 天</h2>
+          <span class="meta" id="price-sub">北京时间</span>
+        </div>
+        <div class="week" id="week"></div>
+        <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+        <div class="tl-legend" aria-hidden="true">
+          <span class="lg"><i class="swatch off"></i>空闲 · 五折</span>
+          <span class="lg"><i class="swatch peak"></i>高峰 · 原价</span>
+        </div>
+        <div class="state-row">
+          <span class="state" id="state"><i class="dot" aria-hidden="true"></i><span id="state-text">当前空闲（五折）</span></span>
+          <span class="rule">工作日 09–12 / 14–18</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2><a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/" target="_blank" rel="noopener">峰谷价格</a></h2>
+          <span class="meta">DeepSeek 官方 · 元 / 百万 tokens</span>
+        </div>
+        <div class="price-head" id="price-head">
+          <span>元 / 百万 tokens</span><span>输出</span><span>未命中</span><span>命中</span>
+        </div>
+        <div class="price-rows" id="prices"></div>
+        <p class="fineprint">高峰（红色）为北京时间周一至周五 09:00–12:00、14:00–18:00；其余时间（含周末、法定节假日）为空闲，显示绿色，五折。当前展示 DeepSeek 官方价（元 / 百万 tokens）：空闲 0.02 / 1 / 4、高峰 0.04 / 2 / 8；<a href="https://console.volcengine.com/ark/region:cn-beijing/docs/model-pricing#standard-online-inference" target="_blank" rel="noopener">方舟经济版</a>约为官方价的 0.8 倍，峰谷比例一致。</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-cost" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>实现成本估算</h2>
+          <span class="meta">DeepSeek V4.1 Flash 官方价</span>
+        </div>
+        <div class="cost-hero">
+          <span class="cost-hero-label">全程空闲时段约</span>
+          <span class="cost-hero-value" id="cost-total">—</span>
+          <span class="cost-hero-sub" id="cost-peak">—</span>
+        </div>
+        <div class="ds-summary cost-summary">
+          <div class="ds-metric">
+            <span class="ds-metric-label">源码规模</span>
+            <span class="ds-metric-value" id="cost-lines">—</span>
+          </div>
+          <div class="ds-metric">
+            <span class="ds-metric-label">未命中输入</span>
+            <span class="ds-metric-value" id="cost-input">—</span>
+          </div>
+          <div class="ds-metric">
+            <span class="ds-metric-label">缓存读</span>
+            <span class="ds-metric-value" id="cost-hit">—</span>
+          </div>
+          <div class="ds-metric">
+            <span class="ds-metric-label">输出 tokens</span>
+            <span class="ds-metric-value" id="cost-output">—</span>
+          </div>
+        </div>
+        <div class="cost-rows" id="cost-rows"></div>
+        <p class="hint" id="cost-hint"></p>
+      </div>
+    </section>
+  </main>
+
+  <p class="privacy">只读取本机登录态 · 数据不离开浏览器</p>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

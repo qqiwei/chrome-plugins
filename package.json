@@ -1,0 +1,12 @@
+{
+  "name": "chrome-plugins",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "个人 Chrome 插件 monorepo",
+  "workspaces": ["ai-offpeak"],
+  "scripts": {
+    "test": "npm run test --workspace ai-offpeak",
+    "build": "npm run build --workspace ai-offpeak"
+  }
+}

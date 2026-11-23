@@ -1,0 +1,12 @@
+{
+  "name": "ai-offpeak",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 闲时时钟：方舟 / DeepSeek 的 DeepSeek V4.1 Flash 峰谷时段与用量",
+  "scripts": {
+    "test": "node --test",
+    "icons": "node tools/make-icons.mjs",
+    "build": "node build.mjs"
+  }
+}

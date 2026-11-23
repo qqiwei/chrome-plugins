@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ai-offpeak:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-offpeak
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run tests
+        run: npm test
+      - name: Build extension
+        run: AI_OFFPEAK_OUT="$GITHUB_WORKSPACE/ai-offpeak/dist" npm run build
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-offpeak
+          path: ai-offpeak/dist/*.zip
+          if-no-files-found: error
